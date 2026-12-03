@@ -105,7 +105,7 @@ model = Claude35Sonnet(
 ### OpenAI
 
 ```python
-from fence.models.openai import GPT4o, GPT4omini, GPT4
+from fence.models.openai import GPT4o, GPT4omini, GPT4, GPT62Sol
 
 # Use OpenAI models
 model = GPT4omini(source="my_app")
@@ -115,7 +115,8 @@ response = model("Write a poem about AI")
 
 **Available Models:**
 
-- `GPT4o` - GPT-4o (latest)
+- `GPT62Sol` - GPT-6.2 Sol (reasoning model)
+- `GPT4o` - GPT-4o
 - `GPT4omini` - GPT-4o-mini (cost-effective)
 - `GPT4` - GPT-4
 
@@ -126,9 +127,38 @@ model = GPT4o(
     source="my_app",
     temperature=0.7,
     max_tokens=1000,
-    top_p=0.9
 )
 ```
+
+#### GPT-6.2 Sol
+
+```python
+model = GPT62Sol(source="my_app")
+response = model("Explain retrieval-augmented generation")
+```
+
+Optional reasoning effort and completion token limits can be configured:
+
+```python
+model = GPT62Sol(
+    source="my_app",
+    reasoning_effort="low",
+    max_completion_tokens=10000,
+)
+```
+
+Supported reasoning efforts are `low`, `medium`, `high`, `xhigh`, and `max`.
+When unspecified, the API default is used. Higher effort can increase latency
+and token usage.
+
+The `max_completion_tokens` parameter limits both reasoning and output tokens.
+The legacy `max_tokens` argument is also accepted; `max_completion_tokens`
+takes precedence if both are specified. The unsupported `temperature` parameter
+is omitted from requests.
+
+This wrapper uses Chat Completions for text responses. Native OpenAI function
+calling with GPT-6.2 Sol requires the Responses API and is not implemented by
+this wrapper.
 
 Set your API key via environment variable:
 
