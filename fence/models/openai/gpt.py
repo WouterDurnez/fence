@@ -3,16 +3,15 @@ OpenAI GPT models
 """
 
 import json
+import logging
 import os
 
 import requests
 
-__all__ = ["GPT", "GPT4o", "GPT4", "GPT4omini", "GPT5"]
-
-import logging
-
 from fence.models.base import LLM, MessagesMixin
 from fence.templates.messages import Message, Messages
+
+__all__ = ["GPT", "GPT4o", "GPT4", "GPT4omini", "GPT5", "GPT62Sol"]
 
 logger = logging.getLogger(__name__)
 
@@ -155,7 +154,9 @@ class GPTBase(LLM, MessagesMixin):
 
             # Send request to OpenAI
             response = requests.post(
-                url=self.url, headers=headers, data=json.dumps(request_body),
+                url=self.url,
+                headers=headers,
+                data=json.dumps(request_body),
                 timeout=60,
             )
 
@@ -232,8 +233,8 @@ class GPT4omini(GPT):
         :param **kwargs: Additional keyword arguments
         """
         super().__init__(model_id="gpt-4o-mini", **kwargs)
-        
-        
+
+
 class GPT5(GPT):
     """GPT-5 model"""
 
@@ -244,6 +245,48 @@ class GPT5(GPT):
         :param **kwargs: Additional keyword arguments
         """
         super().__init__(model_id="gpt-5", **kwargs)
+
+
+class GPT62Sol(GPT):
+    """GPT-6.2 Sol model."""
+
+    def __init__(
+        self,
+        reasoning_effort: str | None = None,
+        max_completion_tokens: int | None = None,
+        **kwargs,
+    ) -> None:
+        """
+        Initialize a GPT-6.2 Sol model.
+
+        :param reasoning_effort: Optional reasoning effort. Supported values
+            are low, medium, high, xhigh, and max.
+        :param max_completion_tokens: Maximum number of generated tokens,
+            including reasoning tokens. Takes precedence over max_tokens.
+        :param **kwargs: Additional keyword arguments.
+        """
+        if reasoning_effort is not None and reasoning_effort not in {
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+        }:
+            raise ValueError(f"Unsupported reasoning effort: {reasoning_effort}")
+
+        super().__init__(model_id="gpt-6.2-sol", **kwargs)
+
+        # GPT-6.2 Sol does not support temperature.
+        self.model_kwargs.pop("temperature", None)
+
+        # Maintain compatibility with the existing max_tokens argument.
+        legacy_max_tokens = self.model_kwargs.pop("max_tokens", None)
+        self.model_kwargs["max_completion_tokens"] = (
+            max_completion_tokens
+            if max_completion_tokens is not None
+            else legacy_max_tokens
+        )
+        self.model_kwargs["reasoning_effort"] = reasoning_effort
 
 
 if __name__ == "__main__":
