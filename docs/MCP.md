@@ -414,6 +414,16 @@ mcp_client = MCPClient(
 )
 ```
 
+For quick testing against a zero-auth public Streamable HTTP endpoint (passing an explicit `User-Agent` header so CDN/WAF edges allow Python `httpx` requests), you can use [Health Vietnam](https://github.com/healthvietnam/healthvietnam.com) (12 read-only, non-diagnostic medical guide and WHO Asia-Pacific calculator tools; avoid sending identifiable PHI):
+
+```python
+mcp_client = MCPClient(
+    transport_type="streamable_http",
+    url="https://healthvietnam.com/mcp",
+    headers={"User-Agent": "fence-mcp/1.0"},
+)
+```
+
 ### 2. Set Appropriate Timeouts
 
 ```python
